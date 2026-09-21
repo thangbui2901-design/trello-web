@@ -27,14 +27,15 @@ function AppBar() {
   return (
     <Box sx={{
         width: '100%',
-        height: (theme) => theme.trello.appBarHeight ,
+        height: (theme) => theme.trello.appBarHeight,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 2,
         paddingX: 2,
         overflow: 'auto',
-        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#2c3e50' : '#1565c0')
+        bgcolor: (theme) => (theme.palette.mode === 'dark' ? '#2c3e50' : '#1565c0'),
+        '&::-webkit-scrollbar-track': { m: 2 }
       }}>
 
         <Box sx={{
