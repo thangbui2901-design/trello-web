@@ -11,16 +11,16 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 
 
 function Recent() {
-    const [anchorEl, setAnchorEl] = React.useState(null)
-    const open = Boolean(anchorEl)
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget)
-    }
-    const handleClose = () => {
-        setAnchorEl(null)
-}
+  const [anchorEl, setAnchorEl] = React.useState(null)
+  const open = Boolean(anchorEl)
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget)
+  }
+  const handleClose = () => {
+    setAnchorEl(null)
+  }
 
-    return (
+  return (
     <Box>
       <Button
         sx={{ color: 'white' }}
@@ -33,7 +33,7 @@ function Recent() {
       >
         Recent
       </Button>
-      
+
       <Menu
         id="basic-menu-recent"
         anchorEl={anchorEl}
