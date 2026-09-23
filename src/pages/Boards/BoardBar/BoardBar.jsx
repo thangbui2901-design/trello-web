@@ -10,6 +10,7 @@ import AvatarGroup from '@mui/material/AvatarGroup'
 import Tooltip from '@mui/material/Tooltip'
 import Button from '@mui/material/Button'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
+import { capitalizeFirstLetter } from '~/utilities/formatters'
 
 
 const MenuStyle = {
@@ -26,7 +27,8 @@ const MenuStyle = {
   }
 }
 
-function BoardBar() {
+function BoardBar({ board }) {
+  
   return (
     <Box sx = {{
       width: '100%',
@@ -44,13 +46,13 @@ function BoardBar() {
         <Chip
           sx={MenuStyle}
           icon={<DashboardIcon />}
-          label="MernStack Board"
+          label={board?.title}
           clickable
         />
         <Chip
           sx={MenuStyle}
           icon={<VpnLockIcon />}
-          label="Public/Private Workspaces"
+          label={capitalizeFirstLetter(board?.type)}
           clickable
         />
         <Chip
