@@ -11,16 +11,16 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 
 
 function Starred() {
-    const [anchorEl, setAnchorEl] = React.useState(null)
-    const open = Boolean(anchorEl)
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget)
-    }
-    const handleClose = () => {
-        setAnchorEl(null)
-}
+  const [anchorEl, setAnchorEl] = React.useState(null)
+  const open = Boolean(anchorEl)
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget)
+  }
+  const handleClose = () => {
+    setAnchorEl(null)
+  }
 
-    return (
+  return (
     <Box>
       <Button
         sx={{ color: 'white' }}
@@ -33,7 +33,7 @@ function Starred() {
       >
         Starred
       </Button>
-      
+
       <Menu
         id="basic-menu-starred"
         anchorEl={anchorEl}

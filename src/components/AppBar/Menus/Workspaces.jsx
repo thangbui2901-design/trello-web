@@ -15,16 +15,16 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 
 
 function Workspaces() {
-    const [anchorEl, setAnchorEl] = React.useState(null)
-    const open = Boolean(anchorEl)
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget)
-    }
-    const handleClose = () => {
-        setAnchorEl(null)
-    }
+  const [anchorEl, setAnchorEl] = React.useState(null)
+  const open = Boolean(anchorEl)
+  const handleClick = (event) => {
+    setAnchorEl(event.currentTarget)
+  }
+  const handleClose = () => {
+    setAnchorEl(null)
+  }
 
-    return (
+  return (
     <Box>
       <Button
         sx={{ color: 'white' }}
@@ -37,7 +37,7 @@ function Workspaces() {
       >
         Workspaces
       </Button>
-      
+
       <Menu
         id="basic-menu-workspaces"
         anchorEl={anchorEl}

@@ -40,9 +40,14 @@ module.exports = {
     'no-restricted-imports': [
       'error',
       {
-        patterns: [
+        paths: [
           {
-            regex: '^@mui/[^/]+$'
+            name: '@mui/material',
+            message: 'Vui lòng import trực tiếp từ đường dẫn con, ví dụ: @mui/material/Button'
+          },
+          {
+            name: '@mui/icons-material',
+            message: 'Vui lòng import trực tiếp từ đường dẫn con, ví dụ: @mui/icons-material/Apps'
           }
         ]
       }
