@@ -17,7 +17,6 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
 import { cloneDeep } from 'lodash'
-// import { ClassSharp } from '@mui/icons-material'
 
 const ACTIVE_DRAG_ITEM_TYPE = {
   COLUMN: 'ACTIVE_DRAG_ITEM_TYPE_COLUMN',
@@ -38,6 +37,7 @@ function BoardContent({ board }) {
   const [activeDragItemId, setActiveDragItemId] = useState(null) //ID của item đang kéo (card hoặc column)
   const [activeDragItemType, setActiveDragItemType] = useState(null) //	Loại item: 'COLUMN' hay 'CARD'
   const [activeDragItemData, setActiveDragItemData] = useState(null) //Toàn bộ data của item đang kéo
+  const [oldColumnWhenDraggingCard, setOldColumnWhenDraggingCard] = useState(null)
 
   useEffect(() => {
     setOrderedColumns(mapOrder(board?.columns, board?.columnOrderIds, '_id'))
@@ -53,12 +53,19 @@ function BoardContent({ board }) {
     setActiveDragItemId(event?.active?.id)
     setActiveDragItemType(event?.active?.data?.current?.columnId ? ACTIVE_DRAG_ITEM_TYPE.CARD : ACTIVE_DRAG_ITEM_TYPE.COLUMN)
     setActiveDragItemData(event?.active?.data?.current)
+
+
+    // Nếu là kéo Card thì mới thực hiện hành động set giá trị OldColumn
+    if (event?.active?.data?.current?.columnId) {
+      setOldColumnWhenDraggingCard(findColumnByCardId(event?.active?.id))
+    }
   }
 
-  //Handle the drag over event - Trigger trong qúa trình kéo 1 phần tử
+  //Handle the drag over event - Trigger trong quá trình kéo 1 phần tử
   const handleDragOver = (event) => {
     if (activeDragItemType === ACTIVE_DRAG_ITEM_TYPE.COLUMN) return //Hành động kéo cột không làm gì
 
+    // console.log('handleDragOver: ', event)
     const { active, over } = event
     if (!active || !over) return
 
@@ -76,6 +83,7 @@ function BoardContent({ board }) {
       setOrderedColumns(prevColumns => {
         // Tìm vị trí index của overCard trong Column đích (vị trí card sắp được thả)
         const overCardIndex = overColumn?.cards?.findIndex(card => card._id === overCardId)
+        // console.log('overCardIndex: ', overCardIndex)
         //Logic tính toán "CardIndex Mới" (Trên hoặc dưới của overCard) lấy chuẩn ra từ code của Dndkit
         let newCardIndex
         const isBelowOverItem = active.rect.current.translated &&
@@ -111,22 +119,61 @@ function BoardContent({ board }) {
   //Handle the drag end event
   const handleDragEnd = (event) => {
     // console.log("handleDragEnd: ", event)
-
-    if (activeDragItemType === ACTIVE_DRAG_ITEM_TYPE.CARD) {
-      // console.log("Hành động kéo thả tạm thời - None display")
-    }
     const { active, over } = event
     if (!over) return
-    if (active.id !== over.id) {
-      const oldIndex = orderedColumns.findIndex((column) => column._id === active.id)
-      const newIndex = orderedColumns.findIndex((column) => column._id === over.id)
-      const dndOrderedColumns = arrayMove(orderedColumns, oldIndex, newIndex)
-      // const dndOrderedColumnIds = dndOrderedColumns.map((column) => column._id)
-      setOrderedColumns(dndOrderedColumns)
+
+    if (activeDragItemType === ACTIVE_DRAG_ITEM_TYPE.CARD) {
+      // activeDraggingCard: Là Card đang kéo
+      const { id: activeDraggingCardId, data: { current: activeDraggingCardData } } = active
+      // overCard - là card đang tương tác trên dưới so với card được kéo ở trên
+      const { id: overCard } = over
+
+      const activeColumn = findColumnByCardId(activeDraggingCardId)
+      const overColumn = findColumnByCardId(overCard)
+
+      if (!activeColumn || !overColumn) return
+      // Hành động kéo thả card giữa 2 column khác nhau
+      /**
+        *Phải dùng tới activeDragItemData.columnId hoặc oldColumnWhenDraggingCard._id (set vào từ bước handleDragStart) chứ không phải activeData
+        trong scope handleDragEnd này vì sau khi đưa qua onDragOver tới đây là state của card đã bị cập nhật một lần.
+      */
+      if (oldColumnWhenDraggingCard._id !== overColumn._id) {
+        //
+      } else {
+        // Hành động kéo thả trong một column
+        // Lấy vị trí cũ của oldColumnWhenDraggingCard
+        const oldCardIndex = oldColumnWhenDraggingCard?.cards?.findIndex((card) => card._id === activeDragItemId)
+        const newCardIndex = overColumn?.cards?.findIndex((card) => card._id === overCard)
+        const dndOrderedCard = arrayMove(oldColumnWhenDraggingCard?.cards, oldCardIndex, newCardIndex)
+
+        setOrderedColumns(prevColumns => {
+          //Clone mảng OrderedColumnsState cũ ra một cái mới để xử lý data rổi return - cập nhật lại OrderedColumnsState mới
+          const nextColumns = cloneDeep(prevColumns)
+
+          // Tìm tới cái column mà định thả
+          const targetColumn = nextColumns.find(column => column._id === overColumn._id)
+          targetColumn.cards = dndOrderedCard
+          targetColumn.cardOrderIds = dndOrderedCard.map(card => card._id)
+          return nextColumns
+        })
+      }
     }
+
+
+    if (activeDragItemType === ACTIVE_DRAG_ITEM_TYPE.COLUMN) {
+      if (active.id !== over.id) {
+        const oldColumnIndex = orderedColumns.findIndex((column) => column._id === active.id)
+        const newColumnIndex = orderedColumns.findIndex((column) => column._id === over.id)
+        const dndOrderedColumns = arrayMove(orderedColumns, oldColumnIndex, newColumnIndex)
+        // const dndOrderedColumnIds = dndOrderedColumns.map((column) => column._id)
+        setOrderedColumns(dndOrderedColumns)
+      }
+    }
+
     setActiveDragItemId(null)
     setActiveDragItemType(null)
     setActiveDragItemData(null)
+    setOldColumnWhenDraggingCard(null)
   }
 
   //Animation for the drop event
