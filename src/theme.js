@@ -18,7 +18,7 @@ const theme = extendTheme({
   colorSchemes: {
     light: {},
     dark: {}
-   },
+  },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
@@ -32,7 +32,7 @@ const theme = extendTheme({
             borderRadius: '8px'
           },
           '*::-webkit-scrollbar-thumb:hover': {
-            backgroundColor: 'white',
+            backgroundColor: 'white'
           }
         }
       }
